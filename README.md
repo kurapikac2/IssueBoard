@@ -1,5 +1,10 @@
 # IssueBoard
 
+[![CI](https://github.com/kurapikac2/IssueBoard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kurapikac2/IssueBoard/actions/workflows/ci.yml) · [Architecture and data model](docs/CASE.md)
+
+**Search before pagination.** Find every title containing “ошибка” across mixed-case Cyrillic text. The API applies the filter before the page boundary and uses the issue ID to break ties.
+
+
 A small issue tracker for personal software projects, built with **FastAPI, SQLite and vanilla JavaScript**.
 
 IssueBoard is a learning project focused on the backend decisions behind a task board: session security, per-user data access, transactional status history and straightforward SQL. It is designed for **local use**, not as a hosted multi-user service.
@@ -100,7 +105,7 @@ For authenticated writes, the browser sends an HttpOnly session cookie and an `X
 
 Passwords use Argon2id. Sessions store SHA-256 hashes of random tokens in SQLite; the raw token is held in an HttpOnly, SameSite=Strict cookie. The API checks ownership and CSRF on changes. HTML is rendered without inserting untrusted issue titles as markup.
 
-**This is a local portfolio application, not a production-ready collaboration system.** It has no password reset, team roles, project sharing, schema migrations or pagination. Concurrent field edits use last-write-wins behavior. Rate limits are IP-based and are not suitable as the only abuse control behind all proxies.
+**This is a local portfolio application, not a production-ready collaboration system.** It has no password reset, team roles, project sharing, or schema migrations. Concurrent field edits use last-write-wins behavior. Rate limits are IP-based and are not suitable as the only abuse control behind all proxies.
 
 The database holds account data and must stay private. Deployment would require HTTPS configuration, proxy/security review, backup procedures, schema migrations and monitoring.
 
@@ -112,7 +117,7 @@ Start with the [step-by-step local demo](docs/DEMO.md). GitHub Actions now runs 
 
 - Extend the Chromium workflow with keyboard, network-failure and cross-browser acceptance checks.
 - Add versioned SQLite schema migrations.
-- Add pagination and a scalable search method for larger datasets.
+- Add indexed Unicode search and page controls in the web client for larger datasets.
 - Improve edit-conflict handling and session management.
 
 The point of this repository is to show readable code and explicit trade-offs, not to claim a production-ready Jira alternative.

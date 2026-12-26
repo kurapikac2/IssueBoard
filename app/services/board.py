@@ -45,7 +45,8 @@ def issue(db: sqlite3.Connection, project_id: int, issue_id: int, owner_id: int)
     return dict(row)
 
 
-def list_issues(db, project_id, owner_id, q="", status=None, priority=None, sort="desc"):
+def list_issues(db, project_id, owner_id, q="", status=None, priority=None, sort="desc",
+                limit: int | None = None, offset: int = 0):
     project(db, project_id, owner_id)
     # Python casefold supports Cyrillic; SQLite's built-in LOWER is ASCII-only.
     query = "SELECT * FROM issues WHERE project_id = ?"
@@ -58,8 +59,13 @@ def list_issues(db, project_id, owner_id, q="", status=None, priority=None, sort
         params.append(priority)
     # SQL syntax uses a fixed allowlist, never a raw query parameter.
     ordering = "ASC" if sort == "asc" else "DESC"
-    rows = db.execute(query + f" ORDER BY updated_at {ordering}, id {ordering}", params)
-    return [dict(row) for row in rows if q.casefold() in row["title"].casefold()]
+    if q:
+        db.create_function("casefold", 1, str.casefold, deterministic=True)
+        query += " AND instr(casefold(title), ?) > 0"
+        params.append(q.casefold())
+    query += f" ORDER BY updated_at {ordering}, id {ordering} LIMIT ? OFFSET ?"
+    params.extend([limit if limit is not None else -1, offset])
+    return [dict(row) for row in db.execute(query, params)]
 
 
 def create_issue(db: sqlite3.Connection, project_id: int, owner_id: int, data: IssueCreate):

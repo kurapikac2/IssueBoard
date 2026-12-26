@@ -32,8 +32,10 @@ def get_project(project_id: int, db: Db, user: Session):
 @router.get("/{project_id}/issues", response_model=list[IssueOut])
 def issues(project_id: int, db: Db, user: Session,
            q: str = Query("", max_length=160), status: Status | None = None,
-           priority: Priority | None = None, sort: Literal["asc", "desc"] = "desc"):
-    return board.list_issues(db, project_id, user["id"], q, status, priority, sort)
+           priority: Priority | None = None, sort: Literal["asc", "desc"] = "desc",
+           limit: int | None = Query(None, ge=1, le=100),
+           offset: int = Query(0, ge=0, le=2_147_483_647)):
+    return board.list_issues(db, project_id, user["id"], q, status, priority, sort, limit, offset)
 
 
 @router.post("/{project_id}/issues", response_model=IssueOut, status_code=201)
